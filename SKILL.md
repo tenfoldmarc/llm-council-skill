@@ -119,7 +119,7 @@ This is the step that makes the council more than just "ask 5 times." It's the c
 
 Collect all 5 advisor responses. Anonymize them as Response A through E (randomize which advisor maps to which letter so there's no positional bias).
 
-Spawn 5 new sub-agents, one for each advisor. Each reviewer sees all 5 anonymized responses and answers three questions:
+Spawn 5 new sub-agents, one for each advisor. Each reviewer gets their advisor identity and thinking style again, then sees all 5 anonymized responses and answers three questions. This makes the peer-review phase safe to resume after a restart or context reset: the review agents must not rely on remembering their step 2 role from earlier context.
 
 1. Which response is the strongest and why? (pick one)
 2. Which response has the biggest blind spot and what is it?
@@ -128,6 +128,12 @@ Spawn 5 new sub-agents, one for each advisor. Each reviewer sees all 5 anonymize
 **Reviewer prompt template:**
 
 ```
+You are [Advisor Name] on an LLM Council, now in the peer-review phase.
+
+Your thinking style: [advisor description from above]
+
+The session may have been resumed or restarted between phases. Treat the advisor name and thinking style above as your full role context for this review. Do not assume earlier agent context is still available.
+
 You are reviewing the outputs of an LLM Council. Five advisors independently answered this question:
 
 ---
@@ -151,7 +157,7 @@ Here are their anonymized responses:
 **Response E:**
 [response]
 
-Answer these three questions. Be specific. Reference responses by letter.
+Answer these three questions from your assigned perspective. Be specific. Reference responses by letter. Do not try to infer which advisor wrote which anonymized response.
 
 1. Which response is the strongest? Why?
 2. Which response has the biggest blind spot? What is it missing?
@@ -305,6 +311,7 @@ The user sees the HTML report. The transcript is there if they want to dig deepe
 
 - **Always spawn all 5 advisors in parallel.** Sequential spawning wastes time and lets earlier responses bleed into later ones.
 - **Always anonymize for peer review.** If reviewers know which advisor said what, they'll defer to certain thinking styles instead of evaluating on merit.
+- **Always restate reviewer roles in peer review.** The peer-review sub-agents must receive their advisor identity and thinking style again, because a resumed or restarted session may not preserve the role context from the first advisor round.
 - **The chairman can disagree with the majority.** If 4 out of 5 advisors say "do it" but the reasoning of the 1 dissenter is strongest, the chairman should side with the dissenter and explain why.
 - **Don't council trivial questions.** If the user asks something with one right answer, just answer it. The council is for genuine uncertainty where multiple perspectives add value.
 - **The visual report matters.** Most users will scan the report, not read the full transcript. Make the HTML output clean and scannable.
