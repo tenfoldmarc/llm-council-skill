@@ -4,3 +4,4 @@ config.json
 node_modules/
 council-report-*.html
 council-transcript-*.md
+.claude/
